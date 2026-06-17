@@ -1,0 +1,42 @@
+{
+    "avg": {
+        "wmc": 2.46,
+        "ccn": 1.59,
+        "bugs": 0.03,
+        "kanDefect": 0.19,
+        "relativeSystemComplexity": 50.71,
+        "relativeDataComplexity": 0.62,
+        "relativeStructuralComplexity": 50.09,
+        "volume": 87.13,
+        "commentWeight": 28.92,
+        "intelligentContent": 47.28,
+        "lcom": 1.8,
+        "instability": 0.82,
+        "afferentCoupling": 0.7,
+        "efferentCoupling": 2.54,
+        "difficulty": 1.11,
+        "mi": 103.73,
+        "distance": 0.2,
+        "incomingCDep": 1.73,
+        "incomingPDep": 1.07,
+        "outgoingCDep": 4.53,
+        "outgoingPDep": 3.27,
+        "classesPerPackage": 3.2
+    },
+    "sum": {
+        "loc": 1051,
+        "cloc": 278,
+        "lloc": 773,
+        "nbMethods": 86,
+        "nbClasses": 46,
+        "nbInterfaces": 2,
+        "nbPackages": 15,
+        "violations": {
+            "total": 4,
+            "information": 0,
+            "warning": 4,
+            "error": 0,
+            "critical": 0
+        }
+    }
+}
