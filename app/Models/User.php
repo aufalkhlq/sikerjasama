@@ -17,10 +17,11 @@ class User extends Authenticatable
 
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
+
     use HasProfilePhoto;
+    use HasRoles;
     use Notifiable;
-    use TwoFactorAuthenticatable;
-    use HasRoles; // add role/permission handling
+    use TwoFactorAuthenticatable; // add role/permission handling
 
     /**
      * The attributes that are mass assignable.
@@ -34,7 +35,7 @@ class User extends Authenticatable
         'no_wa',
         'institution',
         'system_role',
-        'employment_status'
+        'employment_status',
     ];
 
     /**
@@ -73,7 +74,7 @@ class User extends Authenticatable
 
     public function agency()
     {
-        return $this->belongsTo(MsAgency::class,'institution','id');
+        return $this->belongsTo(MsAgency::class, 'institution', 'id');
     }
 
     public function plottedProposals()
@@ -95,4 +96,13 @@ class User extends Authenticatable
         return $this->plottedProposals()->count();
     }
 
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            // default properties for sso users
+            $user->system_role = 'dosen';
+            $user->employment_status = 'verified';
+            $user->email_verified_at = now();
+        });
+    }
 }

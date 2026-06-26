@@ -3,19 +3,19 @@
 use App\Http\Controllers\AkunRekananController;
 use App\Http\Controllers\AuditProposalController;
 use App\Http\Controllers\CooperationController;
+use App\Http\Controllers\CooperationProgressController;
+use App\Http\Controllers\CooperationProposalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FieldOfCooperationController;
 use App\Http\Controllers\ManagementUserController;
+use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PublishCooperationController;
 use App\Http\Controllers\RepositoryController;
 use App\Http\Controllers\RequestRekananController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\TypeOfCooperationController;
-use App\Http\Controllers\CooperationProposalController;
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\MenuController;
-use App\Http\Controllers\CooperationProgressController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -56,7 +56,7 @@ Route::middleware([
         ->name('cooperation.timelines.logs.store');
     Route::resource('roles', RoleController::class)->except(['show']);
     Route::resource('menus', MenuController::class)->except(['show']);
-    Route::get('pengajuan-rekanan', [RequestRekananController::class,'index'])->name('pengajuan-rekanan');
+    Route::get('pengajuan-rekanan', [RequestRekananController::class, 'index'])->name('pengajuan-rekanan');
 
     Route::resource('audit-keuangan', AuditProposalController::class);
     Route::post('/audit/proposals/{id}/approve', [AuditProposalController::class, 'approve'])
@@ -65,7 +65,6 @@ Route::middleware([
     Route::resource('payment', PaymentController::class);
     Route::post('payment/{id}/save-va', [PaymentController::class, 'saveVa'])->name('payment.save-va');
     Route::post('payment/{id}/save-transfer', [PaymentController::class, 'saveTransfer'])->name('payment.save-transfer');
-
 
     // New: assign PIC internal for agency and review agency status
     Route::post('pengajuan-rekanan/{id}/assign-pic', [RequestRekananController::class, 'assignPic'])->name('pengajuan-rekanan.assign-pic');
@@ -87,3 +86,50 @@ Route::middleware([
     Route::post('/publish-cooperation/{proposal}', [PublishCooperationController::class, 'publish'])
         ->name('publish-cooperation.publish');
 });
+
+// use App\Http\Controllers\Auth\IdpAuthController;
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
+
+Route::middleware(['web', 'guest'])->group(function () {
+
+    // ----------------------------------------------------
+    // 1. SSO Login Setup (Default Application Entry Point)
+    // ----------------------------------------------------
+
+    // Named 'login' so Laravel's 'auth' middleware redirects unauthenticated users here
+    // Route::get('/sso/login', function () {
+    //     return view('auth.sso-login'); // Create this view (or render your Inertia/Vue page)
+    // })->name('login');
+
+    // IDP Handshake routes (from previous step)
+    // Route::get('/auth/idp/redirect', [IdpAuthController::class, 'redirect'])->name('idp.redirect');
+    // Route::get('/auth/idp/callback', [IdpAuthController::class, 'callback'])->name('idp.callback');
+
+    // ----------------------------------------------------
+    // 2. Backoffice Login Setup (Admin Username/Password)
+    // ----------------------------------------------------
+
+    // The admin login page containing the username & password forms
+    Route::get('/backoffice/login', function () {
+        // return view('auth.backoffice-login'); // Create this view (or render your Inertia/Vue page)
+        return Inertia::render('Auth/Login', [
+            'canResetPassword' => Route::has('password.request'),
+            'status' => session('status'),
+        ]);
+        // return 'here';
+    })->name('backoffice-login');
+
+    // Send admin credentials straight to Fortify's processing pipeline
+    Route::post('/backoffice/login', [AuthenticatedSessionController::class, 'store'])
+        ->name('backoffice.login.store');
+
+    Route::get('login', function () {
+        return Inertia::render('Auth/SsoLogin', [
+        ]);
+    })->name('login');
+});
+
+// 3. Keep Logout Active
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware(['web'])
+    ->name('logout');

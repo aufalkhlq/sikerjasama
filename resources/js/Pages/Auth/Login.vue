@@ -23,7 +23,7 @@ const submit = () => {
     form.transform(data => ({
         ...data,
         remember: form.remember ? 'on' : '',
-    })).post(route('login'), {
+    })).post(route('backoffice.login.store'), {
         onFinish: () => form.reset('password'),
     });
 };
